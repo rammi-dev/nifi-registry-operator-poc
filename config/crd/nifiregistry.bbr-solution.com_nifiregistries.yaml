@@ -1,0 +1,273 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: nifiregistries.nifiregistry.bbr-solution.com
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.14.0
+spec:
+  group: nifiregistry.bbr-solution.com
+  names:
+    kind: NifiRegistry
+    listKind: NifiRegistryList
+    plural: nifiregistries
+    shortNames:
+    - nfreg
+    singular: nifiregistry
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NifiRegistry is the Schema for the nifiregistries API
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: NifiRegistrySpec defines the desired state of NifiRegistry
+            properties:
+              database:
+                description: Database defines the database configuration for NiFi
+                  Registry
+                properties:
+                  host:
+                    description: Host is the database host
+                    type: string
+                  name:
+                    description: Name is the database name
+                    type: string
+                  port:
+                    description: Port is the database port
+                    format: int32
+                    type: integer
+                  secretRef:
+                    description: 'SecretRef references a secret containing database
+                      credentials Expected keys: NIFI_REGISTRY_DB_USERNAME, NIFI_REGISTRY_DB_PASSWORD'
+                    properties:
+                      name:
+                        type: string
+                      namespace:
+                        type: string
+                    type: object
+                  type:
+                    default: h2
+                    description: Type is the database type (postgres, h2)
+                    enum:
+                    - postgres
+                    - h2
+                    type: string
+                type: object
+              image:
+                description: Image is the container image to use for NiFi Registry
+                type: string
+              imagePullPolicy:
+                default: IfNotPresent
+                description: ImagePullPolicy defines the pull policy for the container
+                  image
+                enum:
+                - Always
+                - Never
+                - IfNotPresent
+                type: string
+              podAnnotations:
+                additionalProperties:
+                  type: string
+                description: PodAnnotations are annotations to add to the NiFi Registry
+                  pod
+                type: object
+              podLabels:
+                additionalProperties:
+                  type: string
+                description: PodLabels are labels to add to the NiFi Registry pod
+                type: object
+              port:
+                default: 18080
+                description: Port is the service port for NiFi Registry
+                format: int32
+                maximum: 65535
+                minimum: 1
+                type: integer
+              postgresDriverUrl:
+                default: https://jdbc.postgresql.org/download/postgresql-42.6.0.jar
+                description: PostgresDriverURL is the URL to download the PostgreSQL
+                  JDBC driver
+                type: string
+              properties:
+                additionalProperties:
+                  type: string
+                description: Properties allows setting custom NiFi Registry properties
+                type: object
+              replicas:
+                default: 1
+                description: Replicas is the number of NiFi Registry instances to
+                  deploy Currently only 1 replica is supported
+                format: int32
+                maximum: 1
+                minimum: 1
+                type: integer
+              resources:
+                description: Resources defines the resource requirements for the NiFi
+                  Registry container
+                properties:
+                  claims:
+                    description: Claims lists the names of resources defined in spec.resourceClaims
+                    items:
+                      description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                      properties:
+                        name:
+                          description: Name must match the name of one entry in pod.spec.resourceClaims
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    type: array
+                  limits:
+                    additionalProperties:
+                      anyOf:
+                      - type: integer
+                      - type: string
+                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                      x-kubernetes-int-or-string: true
+                    description: Limits describes the maximum amount of compute resources
+                      allowed.
+                    type: object
+                  requests:
+                    additionalProperties:
+                      anyOf:
+                      - type: integer
+                      - type: string
+                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                      x-kubernetes-int-or-string: true
+                    description: Requests describes the minimum amount of compute
+                      resources required.
+                    type: object
+                type: object
+              serviceType:
+                default: ClusterIP
+                description: ServiceType defines the Kubernetes service type
+                enum:
+                - ClusterIP
+                - NodePort
+                - LoadBalancer
+                type: string
+              storage:
+                description: Storage defines the storage configuration for flow persistence
+                properties:
+                  accessModes:
+                    default:
+                    - ReadWriteOnce
+                    description: AccessModes define the access modes for the persistent
+                      volume
+                    items:
+                      type: string
+                    type: array
+                  size:
+                    default: 1Gi
+                    description: Size is the size of the persistent volume
+                    type: string
+                  storageClassName:
+                    description: StorageClassName is the storage class to use for
+                      the persistent volume
+                    type: string
+                type: object
+            required:
+            - image
+            type: object
+          status:
+            description: NifiRegistryStatus defines the observed state of NifiRegistry
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the NiFi Registry's state
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: lastTransitionTime is the last time the condition
+                        transitioned from one status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: message is a human readable message indicating
+                        details about the transition.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: observedGeneration represents the .metadata.generation
+                        that the condition was set based upon.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: reason contains a programmatic identifier indicating
+                        the reason for the condition's last transition.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              ready:
+                description: Ready indicates whether the NiFi Registry is ready to
+                  serve requests
+                type: boolean
+              replicas:
+                description: Replicas is the number of running NiFi Registry instances
+                format: int32
+                type: integer
+              state:
+                description: State represents the current state of the NiFi Registry
+                enum:
+                - Creating
+                - Running
+                - Updating
+                - Failed
+                type: string
+              url:
+                description: URL is the URL to access the NiFi Registry
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: State
+      type: string
+      jsonPath: .status.state
+    - name: Ready
+      type: boolean
+      jsonPath: .status.ready
+    - name: URL
+      type: string
+      jsonPath: .status.url
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp
